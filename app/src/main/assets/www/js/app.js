@@ -1577,8 +1577,27 @@
       }
     });
 
-    window.addEventListener('online', updateSyncStatusUi);
+    window.addEventListener('online', () => {
+      updateSyncStatusUi();
+      if (state.user && Sync.isConfigured()) {
+        triggerBackgroundSync(true);
+      }
+    });
     window.addEventListener('offline', updateSyncStatusUi);
+
+    // Auto-sync otomatis saat aplikasi dibuka kembali dari background HP
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.user && Sync.isConfigured() && navigator.onLine) {
+        triggerBackgroundSync(true);
+      }
+    });
+
+    // Auto-sync ringan berkala tiap 60 detik saat aplikasi sedang dibuka & Cloud Aktif
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && state.user && Sync.isConfigured() && navigator.onLine && !Sync.isSyncing()) {
+        triggerBackgroundSync(true);
+      }
+    }, 60000);
   }
 
   function registerServiceWorker() {
