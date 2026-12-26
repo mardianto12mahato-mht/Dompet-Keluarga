@@ -1,0 +1,19 @@
+{
+  "name": "Dompet Keluarga — Keuangan Keluarga",
+  "short_name": "Dompet Keluarga",
+  "description": "Aplikasi pencatat keuangan keluarga harian: uang masuk, uang dapur, tabungan anak, jajan anak, cicilan, dan sinkronisasi Google Sheets.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#064e3b",
+  "theme_color": "#047857",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

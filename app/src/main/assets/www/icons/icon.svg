@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ikon Dompet Keluarga">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="55%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Siluet atap rumah keluarga -->
+  <path d="M256 96L108 210c-10 8-4 24 9 24h26v136c0 24 20 44 44 44h138c24 0 44-20 44-44V234h26c13 0 19-16 9-24L256 96z" fill="#ffffff" fill-opacity="0.14"/>
+  <!-- Badan dompet -->
+  <rect x="122" y="198" width="268" height="196" rx="34" fill="#ffffff"/>
+  <path d="M156 198h188c16 0 28 12 28 28v8H128v-8c0-16 12-28 28-28z" fill="#d1fae5"/>
+  <!-- Tutup kancing dompet -->
+  <rect x="292" y="268" width="110" height="60" rx="22" fill="#059669"/>
+  <circle cx="322" cy="298" r="12" fill="#ffffff"/>
+  <!-- Koin emas tabungan keluarga -->
+  <circle cx="220" cy="176" r="52" fill="url(#coin)" stroke="#ffffff" stroke-width="10"/>
+  <text x="220" y="193" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="48" font-weight="800" fill="#78350f">Rp</text>
+  <!-- Aksen garis isi dompet -->
+  <rect x="158" y="274" width="96" height="16" rx="8" fill="#a7f3d0"/>
+  <rect x="158" y="306" width="68" height="14" rx="7" fill="#d1fae5"/>
+</svg>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('dk_color_scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="theme-color" content="#047857">
+  <title>Masuk | Dompet Keluarga</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
+
+  <!-- Kontainer Notifikasi Toast Aksesibel -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notifikasi"></div>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =========================================================
+       1. HALAMAN LOGIN
+       ========================================================= -->
+  <section id="view-login" class="login-screen" aria-labelledby="login-heading">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="./icons/icon.svg" alt="" width="64" height="64" class="login-logo">
+        <h1 id="login-heading">Dompet Keluarga</h1>
+        <p class="login-subtitle">Catatan Keuangan Keluarga Teratur &amp; Transparan</p>
+      </div>
+
+      <!-- Pilih Profil Cepat -->
+      <div class="quick-profile-wrap">
+        <p class="quick-profile-label">Pilih akun cepat:</p>
+        <div id="login-quick-users" class="quick-profile-list" role="group" aria-label="Pilih akun keluarga"></div>
+      </div>
+
+      <form id="login-form" class="form-stack" novalidate aria-labelledby="login-heading">
+        <div class="field">
+          <label for="login-username">Username <span class="req" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="login-username"
+            name="username"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            placeholder="Contoh: ayah atau ibu"
+            required
+          >
+          <p id="login-username-err" class="field-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="login-password">PIN / Kata Sandi <span class="req" aria-hidden="true">*</span></label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              placeholder="Masukkan PIN atau sandi"
+              required
+            >
+            <button
+              type="button"
+              id="btn-toggle-login-pass"
+              class="icon-btn pass-toggle-btn"
+              aria-pressed="false"
+              aria-label="Tampilkan sandi"
+            >
+              <svg class="ic-eye" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="ic-eye-off" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+            </button>
+          </div>
+          <p id="login-password-err" class="field-error" hidden></p>
+        </div>
+
+        <label class="check-row" for="login-remember">
+          <input type="checkbox" id="login-remember" name="remember" checked>
+          <span>Tetap masuk di perangkat ini</span>
+        </label>
+
+        <div id="login-alert" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <div id="login-default-hint" class="login-hint-box">
+        <p><strong>Akun awal bawaan:</strong> <code>ayah</code> atau <code>ibu</code> dengan PIN awal <code>123456</code>. Anda dapat mengganti sandi kapan saja di menu <strong>Pengaturan</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       KERANGKA UTAMA APLIKASI (SETELAH LOGIN)
+       ========================================================= -->
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- Header Atas -->
+    <header class="app-header">
+      <div class="header-left">
+        <div id="header-avatar" class="avatar-badge" aria-hidden="true">A</div>
+        <div class="header-title-wrap">
+          <span id="header-family-name" class="header-overline">Keuangan Keluarga</span>
+          <strong id="header-greeting" class="header-greeting">Halo, Ayah</strong>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-header-sync" class="chip-status" aria-label="Status sinkronisasi">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="header-sync-text">Offline</span>
+        </button>
+        <button type="button" id="btn-header-logout" class="icon-btn header-icon-btn" aria-label="Keluar dari akun">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bilah Periode Bulan Global (tampil di Beranda, Masuk, Keluar) -->
+    <div id="period-bar" class="period-bar">
+      <button type="button" id="btn-prev-month" class="icon-btn period-nav-btn" aria-label="Bulan sebelumnya">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="period-center">
+        <label for="period-select" class="visually-hidden">Pilih periode bulan</label>
+        <select id="period-select" class="period-select" aria-label="Pilih periode bulan"></select>
+      </div>
+      <button type="button" id="btn-next-month" class="icon-btn period-nav-btn" aria-label="Bulan berikutnya">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <!-- Konten Utama -->
+    <main id="main-content" class="app-main" tabindex="-1">
+
+      <!-- =====================================================
+           2. BERANDA
+           ===================================================== -->
+      <section id="view-beranda" class="view-section" aria-labelledby="beranda-heading">
+        <h1 id="beranda-heading" class="visually-hidden">Beranda Keuangan Keluarga</h1>
+
+        <!-- Kartu Saldo Utama -->
+        <article class="hero-card">
+          <div class="hero-top">
+            <div>
+              <p class="hero-label">Total Saldo Keluarga</p>
+              <p id="hero-total-balance" class="hero-amount tabular-nums">Rp 0</p>
+            </div>
+            <button type="button" id="btn-toggle-privacy" class="icon-btn hero-privacy-btn" aria-pressed="false" aria-label="Sembunyikan nominal saldo">
+              <svg class="ic-eye" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="ic-eye-off" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+            </button>
+          </div>
+          <p id="hero-period-delta" class="hero-sub tabular-nums">Selisih periode ini: Rp 0</p>
+
+          <div class="hero-kpi-grid">
+            <div class="hero-kpi">
+              <span class="kpi-tag kpi-in">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                Uang Masuk
+              </span>
+              <strong id="hero-month-in" class="kpi-val tabular-nums">Rp 0</strong>
+            </div>
+            <div class="hero-kpi">
+              <span class="kpi-tag kpi-out">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                Uang Keluar
+              </span>
+              <strong id="hero-month-out" class="kpi-val tabular-nums">Rp 0</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tombol Catat Cepat -->
+        <div class="quick-actions">
+          <button type="button" id="btn-quick-in" class="quick-btn quick-btn-in">
+            <span class="quick-btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span>Catat Uang Masuk</span>
+          </button>
+          <button type="button" id="btn-quick-out" class="quick-btn quick-btn-out">
+            <span class="quick-btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span>Catat Uang Keluar</span>
+          </button>
+        </div>
+
+        <!-- Ringkasan 5 Pos Uang Keluar -->
+        <article class="card">
+          <div class="card-head">
+            <h2>Ringkasan Pos Uang Keluar</h2>
+            <button type="button" id="btn-goto-out-all" class="link-btn">Lihat semua</button>
+          </div>
+          <div id="home-expense-breakdown" class="breakdown-list"></div>
+        </article>
+
+        <!-- Akumulasi Tabungan Anak (Sepanjang Waktu) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Saldo Tabungan Anak</h2>
+              <p class="card-sub">Akumulasi seluruh setoran tabungan tiap anak</p>
+            </div>
+            <button type="button" id="btn-home-manage-children" class="link-btn">Atur nama</button>
+          </div>
+          <div id="home-savings-grid" class="savings-grid"></div>
+        </article>
+
+        <!-- Ringkasan Jajan Anak (Periode Aktif) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Rekap Jajan Anak</h2>
+              <p id="home-jajan-period-label" class="card-sub">Periode aktif</p>
+            </div>
+            <button type="button" id="btn-goto-jajan" class="link-btn">Rincian</button>
+          </div>
+          <div id="home-jajan-grid" class="savings-grid"></div>
+        </article>
+
+        <!-- Transaksi Terbaru -->
+        <article class="card">
+          <div class="card-head">
+            <h2>Transaksi Terbaru</h2>
+            <span id="home-recent-count" class="badge-pill">0 catatan</span>
+          </div>
+          <div id="home-recent-list" class="tx-list"></div>
+        </article>
+      </section>
+
+      <!-- =====================================================
+           3. CATATAN UANG MASUK
+           ===================================================== -->
+      <section id="view-masuk" class="view-section" aria-labelledby="masuk-heading" hidden>
+        <div class="section-banner banner-in">
+          <div>
+            <h1 id="masuk-heading" class="banner-title">Catatan Uang Masuk</h1>
+            <p id="masuk-summary-count" class="banner-sub">0 transaksi pada periode ini</p>
+            <p id="masuk-summary-total" class="banner-amount tabular-nums">Rp 0</p>
+          </div>
+          <button type="button" id="btn-add-masuk" class="btn btn-light-in">
+            + Tambah
+          </button>
+        </div>
+
+        <search class="filter-bar">
+          <div class="search-input-wrap">
+            <label for="search-masuk" class="visually-hidden">Cari catatan uang masuk</label>
+            <svg class="search-ic" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-masuk" placeholder="Cari sumber, catatan, atau pencatat..." autocomplete="off">
+          </div>
+          <div class="filter-select-wrap">
+            <label for="filter-masuk-user" class="visually-hidden">Filter pencatat uang masuk</label>
+            <select id="filter-masuk-user" aria-label="Filter pencatat"></select>
+          </div>
+        </search>
+
+        <div id="masuk-list" class="tx-grouped-list"></div>
+      </section>
+
+      <!-- =====================================================
+           4. CATATAN UANG KELUAR (5 POS + SUB ANAK)
+           ===================================================== -->
+      <section id="view-keluar" class="view-section" aria-labelledby="keluar-heading" hidden>
+        <div class="section-banner banner-out">
+          <div>
+            <h1 id="keluar-heading" class="banner-title">Catatan Uang Keluar</h1>
+            <p id="keluar-summary-count" class="banner-sub">0 transaksi pada periode ini</p>
+            <p id="keluar-summary-total" class="banner-amount tabular-nums">Rp 0</p>
+          </div>
+          <button type="button" id="btn-add-keluar" class="btn btn-light-out">
+            + Tambah
+          </button>
+        </div>
+
+        <!-- Filter 5 Pos Utama (a. Dapur, b. Tabungan Anak, c. Jajan Anak, d. Cicilan, e. Lainnya) -->
+        <div class="chip-scroll" id="keluar-category-chips" role="group" aria-label="Filter kategori uang keluar"></div>
+
+        <!-- Sub-Filter Anak (muncul otomatis saat Tabungan Anak atau Jajan Anak dipilih) -->
+        <div id="keluar-child-filter-wrap" class="sub-chip-box" hidden>
+          <div class="sub-chip-head">
+            <span id="keluar-child-filter-title" class="sub-chip-title">Pilih Anak:</span>
+            <button type="button" id="btn-keluar-manage-children" class="link-btn">Edit nama anak</button>
+          </div>
+          <div id="keluar-child-chips" class="chip-scroll" role="group" aria-label="Filter anak"></div>
+        </div>
+
+        <search class="filter-bar">
+          <div class="search-input-wrap">
+            <label for="search-keluar" class="visually-hidden">Cari catatan uang keluar</label>
+            <svg class="search-ic" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-keluar" placeholder="Cari pos, nama anak, cicilan, catatan..." autocomplete="off">
+          </div>
+          <div class="filter-select-wrap">
+            <label for="filter-keluar-user" class="visually-hidden">Filter pencatat uang keluar</label>
+            <select id="filter-keluar-user" aria-label="Filter pencatat"></select>
+          </div>
+        </search>
+
+        <div id="keluar-list" class="tx-grouped-list"></div>
+      </section>
+
+      <!-- =====================================================
+           5. PENGATURAN (KELOLA ANAK, AKUN, SYNC GAS, EKSPOR, TEMA)
+           ===================================================== -->
+      <section id="view-pengaturan" class="view-section" aria-labelledby="pengaturan-heading" hidden>
+        <h1 id="pengaturan-heading" class="page-heading">Pengaturan Keluarga</h1>
+
+        <!-- Profil Keluarga -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Profil Keluarga</h2>
+              <p class="card-sub">Nama keluarga ditampilkan di beranda dan kop laporan</p>
+            </div>
+          </div>
+          <form id="form-family-profile" class="form-inline-stack">
+            <div class="field">
+              <label for="input-family-name">Nama Keluarga</label>
+              <input type="text" id="input-family-name" name="familyName" maxlength="60" placeholder="Contoh: Keluarga Bapak Budi" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Nama Keluarga</button>
+          </form>
+        </article>
+
+        <!-- Kelola Nama Anak (Tabungan Anak 1-3 & Jajan Anak 1-2) -->
+        <article class="card" id="card-manage-children">
+          <div class="card-head">
+            <div>
+              <h2>Daftar Anak (Tabungan &amp; Jajan)</h2>
+              <p class="card-sub">Ubah nama anak atau centang daftar Tabungan Anak &amp; Jajan Anak</p>
+            </div>
+            <button type="button" id="btn-add-child" class="btn btn-sm btn-secondary">+ Tambah Anak</button>
+          </div>
+          <div id="settings-children-list" class="manage-list"></div>
+        </article>
+
+        <!-- Kelola Akun Login Keluarga (Ayah, Ibu, dll.) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Akun Login Keluarga</h2>
+              <p class="card-sub">Setiap anggota masuk dengan akun sendiri agar pencatat tercatat otomatis</p>
+            </div>
+            <button type="button" id="btn-add-user" class="btn btn-sm btn-secondary">+ Tambah Akun</button>
+          </div>
+          <div id="settings-users-list" class="manage-list"></div>
+        </article>
+
+        <!-- Sinkronisasi Google Sheets (GAS Opsional) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Sinkronisasi Google Sheets (Opsional)</h2>
+              <p class="card-sub">Hubungkan URL Google Apps Script agar HP Ayah &amp; HP Ibu sinkron otomatis</p>
+            </div>
+            <span id="sync-badge-status" class="badge-pill">Mode Offline</span>
+          </div>
+          <form id="form-sync-config" class="form-stack">
+            <div class="field">
+              <label for="input-gas-url">URL Web App Google Apps Script (GAS)</label>
+              <input type="url" id="input-gas-url" name="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" autocorrect="off" autocapitalize="none" spellcheck="false">
+              <span class="hint">Kosongkan bila ingin memakai mode offline 100% di HP ini saja.</span>
+            </div>
+            <div class="field">
+              <label for="input-sync-key">Kode Kunci Keluarga (dari Script Properties GAS)</label>
+              <div class="password-wrap">
+                <input type="password" id="input-sync-key" name="syncKey" placeholder="Masukkan kunci sinkronisasi keluarga" autocomplete="off">
+                <button type="button" id="btn-toggle-sync-key" class="icon-btn pass-toggle-btn" aria-pressed="false" aria-label="Tampilkan kode kunci">
+                  <svg class="ic-eye" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="ic-eye-off" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                </button>
+              </div>
+              <span class="hint">Kunci ini tampil di Log saat Anda menjalankan <code>setupAppEnvironment()</code> di Apps Script.</span>
+            </div>
+            <p id="sync-last-info" class="hint">Belum pernah sinkronisasi ke cloud.</p>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-secondary">Simpan Konfigurasi</button>
+              <button type="button" id="btn-sync-now" class="btn btn-primary">Sinkron Sekarang</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Laporan, Ekspor & Cadangan -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Laporan &amp; Cadangan Data</h2>
+              <p class="card-sub">Cetak PDF bulanan, ekspor Excel (CSV), atau cadangkan data ke file JSON</p>
+            </div>
+          </div>
+          <div class="action-grid">
+            <button type="button" id="btn-export-pdf" class="btn btn-secondary">Cetak / Simpan PDF</button>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary">Ekspor Excel (.csv)</button>
+            <button type="button" id="btn-backup-json" class="btn btn-secondary">Backup Data (.json)</button>
+            <button type="button" id="btn-restore-json" class="btn btn-secondary">Restore Data (.json)</button>
+          </div>
+          <input type="file" id="input-restore-file" accept=".json,application/json" hidden>
+        </article>
+
+        <!-- Tampilan / Tema Warna -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Tampilan &amp; Tema</h2>
+              <p class="card-sub">Pilih tema warna yang paling nyaman di mata</p>
+            </div>
+          </div>
+          <fieldset class="theme-fieldset">
+            <legend class="visually-hidden">Pilih tema warna</legend>
+            <div class="theme-options" id="theme-options">
+              <label class="theme-opt">
+                <input type="radio" name="colorScheme" value="system">
+                <span>Ikuti HP</span>
+              </label>
+              <label class="theme-opt">
+                <input type="radio" name="colorScheme" value="light">
+                <span>Terang</span>
+              </label>
+              <label class="theme-opt">
+                <input type="radio" name="colorScheme" value="dark">
+                <span>Gelap</span>
+              </label>
+            </div>
+          </fieldset>
+        </article>
+
+        <!-- Informasi Versi & Logout -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Sesi Akun</h2>
+              <p id="settings-session-info" class="card-sub">Masuk sebagai Ayah</p>
+            </div>
+            <span class="badge-pill">v1.0.0</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-settings-logout" class="btn btn-danger-outline btn-block">Keluar dari Akun</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Navigasi Bawah Mobile Android (4 Menu Utama) -->
+    <nav class="bottom-nav" aria-label="Menu utama">
+      <button type="button" class="nav-item is-active" data-nav="beranda" aria-current="page">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="masuk">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
+        <span>Uang Masuk</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="keluar">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+        <span>Uang Keluar</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="pengaturan">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span>Pengaturan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL TRANSAKSI (TAMBAH / EDIT UANG MASUK & UANG KELUAR)
+       ========================================================= -->
+  <dialog id="dialog-tx" class="sheet-dialog" closedby="any" aria-labelledby="dialog-tx-title">
+    <div class="dialog-header">
+      <h1 id="dialog-tx-title" class="dialog-title">Catat Transaksi</h1>
+      <button type="button" class="icon-btn dialog-close-btn" data-close-dialog="dialog-tx" aria-label="Tutup formulir">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="form-tx" class="dialog-body form-stack" novalidate>
+      <input type="hidden" id="tx-id" name="id">
+      <input type="hidden" id="tx-type" name="type" value="out">
+
+      <!-- Switcher Tipe (Uang Masuk vs Uang Keluar) -->
+      <div class="segmented" role="group" aria-label="Jenis transaksi">
+        <button type="button" class="seg-btn" id="seg-type-in" data-tx-type="in">Uang Masuk (+)</button>
+        <button type="button" class="seg-btn is-active" id="seg-type-out" data-tx-type="out">Uang Keluar (−)</button>
+      </div>
+
+      <!-- Nominal Rupiah -->
+      <div class="field">
+        <label for="tx-amount">Nominal (Rp) <span class="req" aria-hidden="true">*</span></label>
+        <div class="amount-input-wrap">
+          <span class="amount-prefix" aria-hidden="true">Rp</span>
+          <input
+            type="text"
+            id="tx-amount"
+            name="amount"
+            inputmode="numeric"
+            autocomplete="off"
+            enterkeyhint="next"
+            placeholder="0"
+            class="amount-input tabular-nums"
+            required
+          >
+        </div>
+        <div id="tx-quick-amounts" class="quick-amount-chips"></div>
+        <p id="tx-amount-err" class="field-error" hidden></p>
+      </div>
+
+      <!-- Blok Khusus UANG MASUK: Sumber Dana -->
+      <div id="tx-income-fields" class="form-stack" hidden>
+        <div class="field">
+          <label for="tx-source">Sumber Uang Masuk <span class="req" aria-hidden="true">*</span></label>
+          <select id="tx-source" name="source"></select>
+        </div>
+      </div>
+
+      <!-- Blok Khusus UANG KELUAR: 5 Kategori (a-e) + Sub Anak -->
+      <div id="tx-expense-fields" class="form-stack">
+        <fieldset class="cat-fieldset">
+          <legend>Kategori Uang Keluar <span class="req" aria-hidden="true">*</span></legend>
+          <div id="tx-expense-cat-grid" class="cat-radio-grid"></div>
+        </fieldset>
+
+        <!-- Sub-pilihan Anak (Muncul untuk b. Tabungan Anak & c. Jajan Anak) -->
+        <div id="tx-child-wrap" class="child-picker-box" hidden>
+          <div class="sub-chip-head">
+            <span id="tx-child-label" class="field-label">Pilih Anak <span class="req" aria-hidden="true">*</span></span>
+            <button type="button" id="btn-tx-manage-children" class="link-btn">Ubah nama anak</button>
+          </div>
+          <div id="tx-child-radio-list" class="child-radio-grid" role="radiogroup" aria-labelledby="tx-child-label"></div>
+          <p id="tx-child-err" class="field-error" hidden></p>
+        </div>
+
+        <!-- Label Khusus Cicilan -->
+        <div id="tx-cicilan-hint" class="hint-pill" hidden>
+          Tips: Tulis nama cicilan di kolom Keterangan (misal: Cicilan Motor bln 4, KPR, Arisan).
+        </div>
+      </div>
+
+      <!-- Tanggal & Metode Pembayaran -->
+      <div class="form-two-col">
+        <div class="field">
+          <label for="tx-date">Tanggal <span class="req" aria-hidden="true">*</span></label>
+          <input type="date" id="tx-date" name="date" required>
+        </div>
+        <div class="field">
+          <label for="tx-method">Metode</label>
+          <select id="tx-method" name="method"></select>
+        </div>
+      </div>
+
+      <!-- Keterangan / Catatan -->
+      <div class="field">
+        <label for="tx-note">Keterangan / Catatan</label>
+        <input type="text" id="tx-note" name="note" maxlength="160" enterkeyhint="done" placeholder="Misal: Belanja sayur & beras, uang jajan sekolah...">
+      </div>
+
+      <div id="tx-form-alert" class="inline-alert inline-alert-error" role="alert" hidden></div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-tx">Batal</button>
+        <button type="submit" id="btn-tx-save" class="btn btn-primary">Simpan Catatan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL KELOLA ANAK (TAMBAH / EDIT NAMA ANAK)
+       ========================================================= -->
+  <dialog id="dialog-child" class="sheet-dialog" closedby="any" aria-labelledby="dialog-child-title">
+    <div class="dialog-header">
+      <h1 id="dialog-child-title" class="dialog-title">Edit Data Anak</h1>
+      <button type="button" class="icon-btn dialog-close-btn" data-close-dialog="dialog-child" aria-label="Tutup">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="form-child" class="dialog-body form-stack" novalidate>
+      <input type="hidden" id="child-id" name="id">
+      <div class="field">
+        <label for="child-name">Nama Panggilan Anak <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="child-name" name="name" maxlength="40" placeholder="Misal: Kakak Rafi, Adik Alya" required>
+        <p id="child-name-err" class="field-error" hidden></p>
+      </div>
+      <fieldset class="check-fieldset">
+        <legend>Tampilkan anak ini di menu:</legend>
+        <label class="check-row" for="child-in-tabungan">
+          <input type="checkbox" id="child-in-tabungan" name="inTabungan" checked>
+          <span><strong>b. Tabungan Anak</strong> (punya pos tabungan sendiri)</span>
+        </label>
+        <label class="check-row" for="child-in-jajan">
+          <input type="checkbox" id="child-in-jajan" name="inJajan" checked>
+          <span><strong>c. Jajan Anak</strong> (punya pos uang jajan)</span>
+        </label>
+      </fieldset>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-child">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Anak</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL KELOLA AKUN PENGGUNA (TAMBAH / EDIT / UBAH SANDI)
+       ========================================================= -->
+  <dialog id="dialog-user" class="sheet-dialog" closedby="any" aria-labelledby="dialog-user-title">
+    <div class="dialog-header">
+      <h1 id="dialog-user-title" class="dialog-title">Kelola Akun Keluarga</h1>
+      <button type="button" class="icon-btn dialog-close-btn" data-close-dialog="dialog-user" aria-label="Tutup">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="form-user" class="dialog-body form-stack" novalidate>
+      <input type="hidden" id="user-id" name="id">
+      <div class="field">
+        <label for="user-name">Nama Tampilan <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="user-name" name="name" maxlength="40" placeholder="Misal: Ayah, Ibu, Kakak" required>
+      </div>
+      <div class="field">
+        <label for="user-username">Username Login <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="user-username" name="username" maxlength="30" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="huruf kecil tanpa spasi" required>
+      </div>
+      <div class="field">
+        <label for="user-role">Peran</label>
+        <select id="user-role" name="role">
+          <option value="Orang Tua">Orang Tua (Ayah / Ibu)</option>
+          <option value="Anggota">Anggota Keluarga</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="user-password" id="user-password-label">PIN / Kata Sandi <span class="req" aria-hidden="true">*</span></label>
+        <input type="password" id="user-password" name="password" autocomplete="new-password" minlength="4" placeholder="Minimal 4 karakter / 6 digit PIN">
+        <span id="user-password-hint" class="hint">Minimal 4 karakter. Saat mengedit akun, kosongkan jika tidak ingin mengganti sandi.</span>
+      </div>
+      <div id="user-form-alert" class="inline-alert inline-alert-error" role="alert" hidden></div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-user">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Akun</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL KONFIRMASI HAPUS / AKSI BERISIKO
+       ========================================================= -->
+  <dialog id="dialog-confirm" class="confirm-dialog" closedby="any" aria-labelledby="confirm-title">
+    <h1 id="confirm-title" class="dialog-title">Konfirmasi</h1>
+    <p id="confirm-message" class="confirm-text"></p>
+    <form method="dialog" class="dialog-footer">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Batal</button>
+      <button type="submit" value="confirm" id="btn-confirm-ok" class="btn btn-danger">Ya, Hapus</button>
+    </form>
+  </dialog>
+
+  <!-- Area Khusus Cetak Laporan PDF (Hanya tampil saat print / simpan PDF) -->
+  <section id="print-report" class="print-only" aria-hidden="true"></section>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/sync.js"></script>
+  <script src="./js/export.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
